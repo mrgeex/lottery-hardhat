@@ -6,6 +6,7 @@ import "@chainlink/contracts/src/v0.8/vrf/dev/libraries/VRFV2PlusClient.sol";
 import "@chainlink/contracts/src/v0.8/vrf/dev/interfaces/IVRFCoordinatorV2Plus.sol";
 
 error Lottery__NotEnoughETHPaid();
+error Lottery__FailedTransfer();
 
 contract Lottery is VRFConsumerBaseV2Plus {
     uint256 private immutable i_entranceFee;
@@ -17,8 +18,11 @@ contract Lottery is VRFConsumerBaseV2Plus {
     uint16 private constant REQUESTCONFIRMATIONS = 3;
     uint32 private constant NUMWORDS = 1;
 
-    event RequestRandomWinner(uint256 indexed requestId);
+    address private s_winnerCurrent;
+
     event LotteryEnter(address indexed player);
+    event RequestRandomWinner(uint256 indexed requestId);
+    event WinnerPicked(address indexed winnerAddress);
 
     constructor(
         address _vrfCoordinator,
@@ -61,9 +65,21 @@ contract Lottery is VRFConsumerBaseV2Plus {
     }
 
     function fulfillRandomWords(
-        uint256 requestId,
+        //uint256 requestId,
+        uint256,
         uint256[] calldata randomWords
-    ) internal override {}
+    ) internal override {
+        uint256 winnerIndex = randomWords[0] % s_players.length;
+        address payable winnerAddress = s_players[winnerIndex];
+        s_winnerCurrent = winnerAddress;
+        (bool success, ) = s_winnerCurrent.call{value: address(this).balance}(
+            ""
+        );
+        if (!success) {
+            revert Lottery__FailedTransfer();
+        }
+        emit WinnerPicked(s_winnerCurrent);
+    }
 
     // Winner to be selected every x minutes (automated)
 
@@ -73,5 +89,9 @@ contract Lottery is VRFConsumerBaseV2Plus {
 
     function getPlayer(uint256 index) public view returns (address) {
         return s_players[index];
+    }
+
+    function getWinnerCurrent() public view returns (address) {
+        return s_winnerCurrent;
     }
 }
