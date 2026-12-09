@@ -18,12 +18,14 @@
     "hardhat": "^2.29.1",
     "hardhat-deploy": "^1.0.0",
     "hardhat-gas-reporter": "^2.3.0",
+    "hardhat-preprocessor": "^0.1.5",
     "prettier": "^3.10.0",
     "prettier-plugin-solidity": "^2.4.1",
     "solidity-coverage": "^0.8.17",
     "typechain": "^8.3.0"
   },
   "dependencies": {
-    "@chainlink/contracts": "1.5.0"
+    "@chainlink/contracts": "1.5.0",
+    "@openzeppelin/contracts-5.0.2": "npm:@openzeppelin/contracts@5.0.2"
   }
 }
