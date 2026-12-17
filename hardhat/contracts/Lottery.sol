@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.7;
 
-import "@chainlink/contracts/src/v0.8/vrf/dev/VRFConsumerBaseV2Plus.sol";
-import "@chainlink/contracts/src/v0.8/vrf/dev/libraries/VRFV2PlusClient.sol";
-import "@chainlink/contracts/src/v0.8/vrf/dev/interfaces/IVRFCoordinatorV2Plus.sol";
-import "@chainlink/contracts/src/v0.8/keystone/interfaces/IReceiver.sol";
+import {VRFConsumerBaseV2Plus} from "@chainlink/contracts/src/v0.8/vrf/dev/VRFConsumerBaseV2Plus.sol";
+import {VRFV2PlusClient} from "@chainlink/contracts/src/v0.8/vrf/dev/libraries/VRFV2PlusClient.sol";
+import {IVRFCoordinatorV2Plus} from "@chainlink/contracts/src/v0.8/vrf/dev/interfaces/IVRFCoordinatorV2Plus.sol";
 
 error Lottery__NotEnoughETHPaid();
 error Lottery__FailedTransfer();
@@ -17,6 +16,7 @@ error Lottery__NotReady(
 );
 
 contract Lottery is VRFConsumerBaseV2Plus, IReceiver {
+contract Lottery is VRFConsumerBaseV2Plus {
     enum LotteryState {
         OPEN,
         CALCULATING
@@ -71,14 +71,6 @@ contract Lottery is VRFConsumerBaseV2Plus, IReceiver {
         }
         s_players.push(payable(msg.sender));
         emit LotteryEnter(msg.sender);
-    }
-
-    function supportsInterface(
-        bytes4 interfaceId
-    ) external pure override returns (bool) {
-        return
-            interfaceId == type(IReceiver).interfaceId ||
-            interfaceId == 0x01ffc9a7;
     }
 
     /*
