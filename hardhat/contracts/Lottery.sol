@@ -161,4 +161,20 @@ contract Lottery is VRFConsumerBaseV2Plus {
     function getWinnerCurrent() public view returns (address) {
         return s_winnerCurrent;
     }
+
+    function getLotteryState() public view returns (LotteryState) {
+        return s_LotteryState;
+    }
+
+    function getNumWords() public pure returns (uint256) {
+        return NUMWORDS;
+    }
+
+    function getNumberOfPlayers() public view returns (uint256) {
+        return s_players.length;
+    }
+
+    function getRequestConfirmation() public pure returns (uint256) {
+        return REQUESTCONFIRMATIONS;
+    }
 }
