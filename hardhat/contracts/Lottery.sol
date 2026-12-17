@@ -15,7 +15,12 @@ error Lottery__NotReady(
     uint256 lotteryState
 );
 
-contract Lottery is VRFConsumerBaseV2Plus, IReceiver {
+/**
+ * @title simple lottery smart contract
+ * @author Mr. Geex
+ * @notice This contract makes a decentralized lottery
+ * @dev This contract works via VRFConsumerBaseV2Plus (VRF2.5)
+ */
 contract Lottery is VRFConsumerBaseV2Plus {
     enum LotteryState {
         OPEN,
@@ -76,10 +81,7 @@ contract Lottery is VRFConsumerBaseV2Plus {
     /*
      * 1. Check if subscription is funded
      */
-    function onReport(
-        bytes calldata metadata,
-        bytes calldata report
-    ) external override {
+    function onReport(bytes calldata metadata, bytes calldata report) external {
         if (msg.sender != i_forwarder) {
             revert Lottery__Unauthorized();
         }
@@ -91,11 +93,11 @@ contract Lottery is VRFConsumerBaseV2Plus {
             );
         }
 
-        pickRandomWinner();
+        requestRandomWords();
     }
 
     // Pick a random winner (Chainlink oracle random number)
-    function pickRandomWinner() internal {
+    function requestRandomWords() internal {
         s_LotteryState = LotteryState.CALCULATING;
         uint256 requestId = i_vrfCoordinator.requestRandomWords(
             VRFV2PlusClient.RandomWordsRequest({
