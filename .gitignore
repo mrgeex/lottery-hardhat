@@ -6,5 +6,6 @@ yarn.lock
 .gitattributes
 .pnp.cjs
 .yarnrc.yml
+.env
 
 node_modules
