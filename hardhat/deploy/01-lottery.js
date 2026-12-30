@@ -27,11 +27,16 @@ async function deployLottery({ getNamedAccounts, deployments }) {
             .map((log) => vrfCoordinatorV2_5Contract.interface.parseLog(log))
             .find((event) => event?.name === "SubscriptionCreated");
         subId = event.args.subId;
+        log(`---------SubID === ${subId}`);
+        log(`>>>Funding subscription...`);
         // fund subscription
         await vrfCoordinatorV2_5Contract.fundSubscription(
             subId,
             ethers.parseEther("100"),
         );
+        const { balance } =
+            await vrfCoordinatorV2_5Contract.getSubscription(subId);
+        log(`Subscription balance: ${ethers.formatEther(balance)} ETH`);
     } else {
         vrfCoordinatorV2_5 = networkConfig[chainId].vrfCoordinatorV2_5;
         subId = networkConfig[chainId].subscriptionId;
@@ -57,6 +62,7 @@ async function deployLottery({ getNamedAccounts, deployments }) {
     log("-------------------------------");
 
     // add contract as consumer to subscription
+    log(`>>>Adding contract as consumer to subscription...`);
     vrfCoordinatorV2_5Contract.addConsumer(subId, lotteryContract.address);
 }
 

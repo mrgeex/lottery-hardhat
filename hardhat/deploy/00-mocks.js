@@ -13,7 +13,9 @@ async function deployMocks({ getNamedAccounts, deployments }) {
 
     if (devChains.includes(network.name)) {
         log("-------------------------------");
-        log(`Local network detected! --${network.name}-- Deploying mocks...\n`);
+        log(
+            `Local network detected! --${network.name}-- \n>>>Deploying mocks...\n`,
+        );
         await deploy("VRFCoordinatorV2_5Mock", {
             contract: "VRFCoordinatorV2_5Mock",
             from: deployer,
