@@ -1,5 +1,7 @@
 import hre from "hardhat";
 import { devChains, networkConfig } from "../helper-hardhat-config.js";
+import { verify } from "../utils/verify.js";
+
 const { network, ethers } = hre;
 
 async function deployLottery({ getNamedAccounts, deployments }) {
@@ -64,6 +66,10 @@ async function deployLottery({ getNamedAccounts, deployments }) {
     // add contract as consumer to subscription
     log(`>>>Adding contract as consumer to subscription...`);
     vrfCoordinatorV2_5Contract.addConsumer(subId, lotteryContract.address);
+
+    if (!devChains.includes(network.name) && process.env.ETHERSCAN_API_KEY) {
+        await verify(lotteryContract.address, _args);
+    }
 }
 
 deployLottery.tags = ["all", "lottery"];
