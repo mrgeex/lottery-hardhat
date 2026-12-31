@@ -63,7 +63,11 @@ async function deployLottery({ getNamedAccounts, deployments }) {
 
     // add contract as consumer to subscription
     log(`>>>Adding contract as consumer to subscription...`);
-    vrfCoordinatorV2_5Contract.addConsumer(subId, lotteryContract.address);
+    const consumerTxResponse = await vrfCoordinatorV2_5Contract.addConsumer(
+        subId,
+        lotteryContract.address,
+    );
+    await consumerTxResponse.wait(1);
 
     if (!devChains.includes(network.name) && process.env.ETHERSCAN_API_KEY) {
         await verify(lotteryContract.address, _args);
