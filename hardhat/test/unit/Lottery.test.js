@@ -16,6 +16,7 @@ const { ethers, deployments, getNamedAccounts, network } = hre;
 
           beforeEach(async () => {
               deployer = (await getNamedAccounts()).deployer;
+              await deployments.fixture(["all"]);
 
               vrfCoordinatorV2_5Address = (
                   await deployments.get("VRFCoordinatorV2_5Mock")
