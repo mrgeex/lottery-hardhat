@@ -36,7 +36,18 @@ const { ethers, deployments, getNamedAccounts, network } = hre;
               );
           });
 
-          describe("constructor", () => {});
+          describe("constructor", () => {
+              it("should initialize the lottery", async () => {
+                  const lotteryState = await lotteryContract.getLotteryState();
+                  const interval = await lotteryContract.getInterval();
+
+                  assert.equal(lotteryState.toString(), "0");
+                  assert.equal(
+                      interval,
+                      networkConfig[network.config.chainId]["interval"],
+                  );
+              });
+          });
           describe("enter Lottery", () => {});
           describe("check Lottery", () => {});
           describe("pick random winner", () => {});
