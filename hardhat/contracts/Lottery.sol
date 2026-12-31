@@ -177,4 +177,8 @@ contract Lottery is VRFConsumerBaseV2Plus {
     function getRequestConfirmation() public pure returns (uint256) {
         return REQUESTCONFIRMATIONS;
     }
+
+    function getInterval() public view returns (uint256) {
+        return i_interval;
+    }
 }
