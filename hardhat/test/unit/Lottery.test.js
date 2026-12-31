@@ -11,7 +11,8 @@ const { ethers, deployments, getNamedAccounts, network } = hre;
               vrfCoordinatorV2_5Contract,
               subId,
               deployer,
-              entranceFee;
+              entranceFee,
+              interval;
 
           beforeEach(async () => {
               deployer = (await getNamedAccounts()).deployer;
@@ -28,7 +29,7 @@ const { ethers, deployments, getNamedAccounts, network } = hre;
           describe("constructor", () => {
               it("should initialize the lottery", async () => {
                   const lotteryState = await lotteryContract.getLotteryState();
-                  const interval = await lotteryContract.getInterval();
+                  interval = await lotteryContract.getInterval();
 
                   assert.equal(lotteryState.toString(), "0");
                   assert.equal(
@@ -54,6 +55,34 @@ const { ethers, deployments, getNamedAccounts, network } = hre;
                   });
                   const lastPlayer = await lotteryContract.getPlayer(0);
                   assert.equal(lastPlayer, deployer);
+              });
+
+              it("should emit LotteryEnter event", async () => {
+                  await expect(
+                      await lotteryContract.enterLottery({
+                          value: entranceFee,
+                      }),
+                  )
+                      .to.emit(lotteryContract, "LotteryEnter")
+                      .withArgs(deployer);
+              });
+
+              it("should not allow new users to enter when calculating", async () => {
+                  await lotteryContract.enterLottery({ value: entranceFee });
+                  await network.provider.send("evm_increaseTime", [
+                      Number(interval) + 1,
+                  ]);
+                  await network.provider.send("evm_mine", []);
+
+                  await lotteryContract.onReport("0x", "0x");
+                  await expect(
+                      lotteryContract.enterLottery({
+                          value: entranceFee,
+                      }),
+                  ).to.be.revertedWithCustomError(
+                      lotteryContract,
+                      "Lottery__NotOpen",
+                  );
               });
           });
           describe("check Lottery", () => {});
