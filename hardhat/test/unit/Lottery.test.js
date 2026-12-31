@@ -7,33 +7,16 @@ const { ethers, deployments, getNamedAccounts, network } = hre;
 !devChains.includes(network.name)
     ? describe.skip()
     : describe("Testing Lottery", () => {
-          let lotteryAddress,
-              lotteryContract,
-              vrfCoordinatorV2_5Contract,
-              vrfCoordinatorV2_5Address,
-              subId,
-              deployer;
+          let lotteryContract, vrfCoordinatorV2_5Contract, subId, deployer;
 
           beforeEach(async () => {
               deployer = (await getNamedAccounts()).deployer;
               await deployments.fixture(["all"]);
 
-              vrfCoordinatorV2_5Address = (
-                  await deployments.get("VRFCoordinatorV2_5Mock")
-              ).address;
-              // vrfCoordinatorV2_5Contract = await ethers.getContract('VRFCoordinatorV2_5Mock');
-              vrfCoordinatorV2_5Contract = await ethers.getContractAt(
+              vrfCoordinatorV2_5Contract = await ethers.getContract(
                   "VRFCoordinatorV2_5Mock",
-                  vrfCoordinatorV2_5Address,
-                  await ethers.getSigner(deployer),
               );
-
-              lotteryAddress = (await deployments.get("Lottery")).address;
-              lotteryContract = await ethers.getContractAt(
-                  "Lottery",
-                  lotteryAddress,
-                  await ethers.getSigner(deployer),
-              );
+              lotteryContract = await ethers.getContract("Lottery");
           });
 
           describe("constructor", () => {

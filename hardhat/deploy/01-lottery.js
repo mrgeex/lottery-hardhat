@@ -14,10 +14,8 @@ async function deployLottery({ getNamedAccounts, deployments }) {
     if (devChains.includes(network.name)) {
         vrfCoordinatorV2_5 = (await deployments.get("VRFCoordinatorV2_5Mock"))
             .address;
-        vrfCoordinatorV2_5Contract = await ethers.getContractAt(
+        vrfCoordinatorV2_5Contract = await ethers.getContract(
             "VRFCoordinatorV2_5Mock",
-            vrfCoordinatorV2_5,
-            await ethers.getSigner(deployer),
         );
 
         // create a subscription
