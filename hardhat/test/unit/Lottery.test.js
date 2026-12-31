@@ -7,7 +7,11 @@ const { ethers, deployments, getNamedAccounts, network } = hre;
 !devChains.includes(network.name)
     ? describe.skip()
     : describe("Testing Lottery", () => {
-          let lotteryContract, vrfCoordinatorV2_5Contract, subId, deployer;
+          let lotteryContract,
+              vrfCoordinatorV2_5Contract,
+              subId,
+              deployer,
+              entranceFee;
 
           beforeEach(async () => {
               deployer = (await getNamedAccounts()).deployer;
@@ -17,6 +21,8 @@ const { ethers, deployments, getNamedAccounts, network } = hre;
                   "VRFCoordinatorV2_5Mock",
               );
               lotteryContract = await ethers.getContract("Lottery");
+
+              entranceFee = await lotteryContract.getEntranceFee();
           });
 
           describe("constructor", () => {
@@ -31,7 +37,25 @@ const { ethers, deployments, getNamedAccounts, network } = hre;
                   );
               });
           });
-          describe("enter Lottery", () => {});
+
+          describe("enter Lottery", () => {
+              it("should revert if not enough ETH paid", async () => {
+                  await expect(
+                      lotteryContract.enterLottery(),
+                  ).to.be.revertedWithCustomError(
+                      lotteryContract,
+                      "Lottery__NotEnoughETHPaid",
+                  );
+              });
+
+              it("should add players", async () => {
+                  await lotteryContract.enterLottery({
+                      value: entranceFee,
+                  });
+                  const lastPlayer = await lotteryContract.getPlayer(0);
+                  assert.equal(lastPlayer, deployer);
+              });
+          });
           describe("check Lottery", () => {});
           describe("pick random winner", () => {});
       });
